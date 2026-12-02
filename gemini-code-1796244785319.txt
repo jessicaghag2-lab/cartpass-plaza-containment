@@ -1,0 +1,15 @@
+cartpass-plaza-containment/
+├── README.md                                   # Executive overview, value prop & quick navigation
+├── LICENSE                                     # MIT or Apache-2.0 (or proprietary/internal notice)
+├── .gitignore                                  # Ignored temp files, OS files, local secrets
+├── docs/
+│   ├── master-playbook.md                      # 11-module operational, financial & civic playbook
+│   ├── vendor-rfp-and-scorecard.md             # RFP checklist & 100-point weighted evaluation table
+│   ├── pilot-acceptance-test-script.md         # 60-day pilot test cases & sign-off gates
+│   ├── api-and-pipeda-architecture.md          # Loyalty webhook flow & daily-salted HMAC-SHA256 design
+│   ├── cashier-and-civic-signage.md            # Checkout card-handback & EN/PA/HI signage prompts
+│   └── executive-pitch.md                      # One-page landlord & retail tenant pitch
+├── app/
+│   └── cartpass_command_center.html            # Interactive simulator, ROI modeler & shift tracker
+└── presentations/
+    └── CartPass_Stakeholder_Presentation.pptx  # 7-slide executive, sales & marketing deck

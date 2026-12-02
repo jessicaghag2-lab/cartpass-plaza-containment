@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CartPass — Coinless Loyalty Cart & Perimeter Containment Command Center</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar and subtle transitions */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.5);
+        }
+        .pulse-ring {
+            animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulseRing {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.15); }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-bold text-lg tracking-tight">CartPass</span>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Ontario Plaza Edition</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Coinless Loyalty Access & Virtual Geofence Loss-Prevention System</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs (Desktop) -->
+            <nav class="hidden md:flex items-center space-x-1 bg-slate-850 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchTab('simulator')" id="tab-simulator" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 bg-emerald-600 text-white shadow-sm">
+                    <i data-lucide="radar" class="w-4 h-4"></i>
+                    <span>Live Simulator</span>
+                </button>
+                <button onclick="switchTab('calculator')" id="tab-calculator" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all flex items-center space-x-2">
+                    <i data-lucide="calculator" class="w-4 h-4"></i>
+                    <span>Cost & ROI</span>
+                </button>
+                <button onclick="switchTab('operations')" id="tab-operations" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all flex items-center space-x-2">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                    <span>Shift & Pilot Ops</span>
+                </button>
+                <button onclick="switchTab('playbook')" id="tab-playbook" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all flex items-center space-x-2">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Master Playbook</span>
+                </button>
+            </nav>
+
+            <div class="flex items-center space-x-2">
+                <button onclick="window.print()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors" title="Print Current View">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Bottom/Sub Navigation -->
+        <div class="md:hidden flex overflow-x-auto border-t border-slate-800 bg-slate-900 px-2 py-1.5 space-x-1">
+            <button onclick="switchTab('simulator')" id="mob-tab-simulator" class="mob-nav-btn flex-1 py-2 px-3 rounded-lg text-xs font-medium bg-emerald-600 text-white whitespace-nowrap">Live Simulator</button>
+            <button onclick="switchTab('calculator')" id="mob-tab-calculator" class="mob-nav-btn flex-1 py-2 px-3 rounded-lg text-xs font-medium text-slate-300 whitespace-nowrap">Cost & ROI</button>
+            <button onclick="switchTab('operations')" id="mob-tab-operations" class="mob-nav-btn flex-1 py-2 px-3 rounded-lg text-xs font-medium text-slate-300 whitespace-nowrap">Shift & Pilot Ops</button>
+            <button onclick="switchTab('playbook')" id="mob-tab-playbook" class="mob-nav-btn flex-1 py-2 px-3 rounded-lg text-xs font-medium text-slate-300 whitespace-nowrap">Master Playbook</button>
+        </div>
+    </header>
+
+    <!-- Notification Toast Banner -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =====================================================================
+             VIEW 1: INTERACTIVE GEOFENCE & LOYALTY UNLOCK SIMULATOR
+             ===================================================================== -->
+        <section id="view-simulator" class="space-y-6">
+            <!-- Header Banner -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center space-x-2 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-ring"></span>
+                        <span>Interactive Prototype & PIPEDA Webhook Telemetry</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Plaza Containment & Loyalty Unlock Simulator</h1>
+                    <p class="text-sm text-slate-600 mt-1">Test loyalty barcode/NFC unlocks, guest QR passes, drag/move the cart across Green, Amber, and Red plaza zones, and inspect live HMAC-SHA256 webhooks.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="triggerStaffOverride()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition flex items-center space-x-2 shadow-sm">
+                        <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
+                        <span>LP Master Key Override</span>
+                    </button>
+                    <button onclick="resetSimulator()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition flex items-center space-x-2">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Reset Bay</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Simulator Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Column: Bay Kiosk & Handle Controls (4 cols) -->
+                <div class="lg:col-span-4 space-y-5">
+                    <!-- Smart Handle Hardware Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-bold text-slate-900 flex items-center space-x-2">
+                                <i data-lucide="scan-barcode" class="w-5 h-5 text-emerald-600"></i>
+                                <span>Smart Handle Dock &amp; POS</span>
+                            </h2>
+                            <span id="cart-id-badge" class="font-mono text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200">PLAZA-A-0142</span>
+                        </div>
+
+                        <!-- Cashier Checkout Prompt Reminder Banner -->
+                        <div id="cashier-pos-prompt" class="mb-4 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 space-y-1">
+                            <div class="font-bold flex items-center justify-between">
+                                <span class="flex items-center gap-1.5">
+                                    <i data-lucide="user-check" class="w-4 h-4 text-indigo-600"></i>
+                                    <span>Cashier Register Prompt</span>
+                                </span>
+                                <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-semibold text-[10px]">POS / BAY</span>
+                            </div>
+                            <p id="cashier-prompt-text" class="text-indigo-900 leading-relaxed">
+                                When scanning a shopper's loyalty card, remind them to <strong>return the cart to a corral after loading their car</strong>, and <strong>hand back the loyalty card the exact way they gave it</strong>.
+                            </p>
+                        </div>
+
+                        <!-- LED Status Indicator -->
+                        <div id="handle-led-box" class="rounded-xl p-4 bg-slate-900 text-white mb-4 border border-slate-800 transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Handle Status</span>
+                                <span id="battery-badge" class="text-xs font-mono text-emerald-400 flex items-center gap-1">
+                                    <i data-lucide="battery-charging" class="w-3.5 h-3.5"></i> 94% (-12°C OK)
+                                </span>
+                            </div>
+                            <div class="mt-2 flex items-center space-x-3">
+                                <div id="led-dot" class="w-4 h-4 rounded-full bg-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.8)]"></div>
+                                <div>
+                                    <div id="led-status-title" class="font-bold text-base">DOCKED — LOCKED AT BAY</div>
+                                    <div id="led-status-sub" class="text-xs text-slate-400">Scan loyalty card or print guest pass to unlock</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Credential Unlock Buttons -->
+                        <div class="space-y-2.5">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">1. Tap or Scan to Unlock (< 2s)</p>
+                            <button onclick="unlockCart('PC Optimum', '6034-8819-2041-9910')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/50 transition flex items-center justify-between group text-left">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-9 h-9 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center">PC</div>
+                                    <div>
+                                        <div class="font-semibold text-sm text-slate-900">PC Optimum Card / App</div>
+                                        <div class="text-xs text-slate-500">+20 pts upon corral return</div>
+                                    </div>
+                                </div>
+                                <i data-lucide="qr-code" class="w-4 h-4 text-slate-400 group-hover:text-rose-600"></i>
+                            </button>
+
+                            <button onclick="unlockCart('Scene+', '4910-5521-8830-1104')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition flex items-center justify-between group text-left">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">S+</div>
+                                    <div>
+                                        <div class="font-semibold text-sm text-slate-900">Scene+ Loyalty Wallet</div>
+                                        <div class="text-xs text-slate-500">+20 pts upon corral return</div>
+                                    </div>
+                                </div>
+                                <i data-lucide="nfc" class="w-4 h-4 text-slate-400 group-hover:text-indigo-600"></i>
+                            </button>
+
+                            <button onclick="unlockCart('Guest QR Pass', 'GUEST-90M-8841')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition flex items-center justify-between group text-left">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">
+                                        <i data-lucide="ticket" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-sm text-slate-900">Print Free Guest QR Pass</div>
+                                        <div class="text-xs text-slate-500">90-min access • Zero PII required</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">FREE</span>
+                            </button>
+                        </div>
+
+                        <!-- Corral Return Action -->
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <button onclick="returnToCorral()" id="btn-return-corral" disabled class="w-full py-3 px-4 rounded-xl bg-blue-600 disabled:bg-slate-200 disabled:text-slate-400 hover:bg-blue-700 text-white font-semibold text-sm transition flex items-center justify-center space-x-2 shadow-sm">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span>Dock Cart at Corral & Claim Points</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progressive Brake Telemetry Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <h3 class="font-bold text-slate-900 text-sm mb-3 flex items-center justify-between">
+                            <span>Smart Caster Resistance (IP67)</span>
+                            <span id="zone-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">GREEN ZONE</span>
+                        </h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs text-slate-600">
+                                <span>Wheel Drag Force</span>
+                                <span id="drag-value" class="font-mono font-bold text-slate-900">0% (Free Roll)</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                                <div id="drag-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 5%"></div>
+                            </div>
+                            <p id="safety-note" class="text-xs text-slate-500 pt-1">Progressive braking prevents abrupt dead-stops and child-seat tip-overs.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Plaza Geofence Map & Webhook Console (8 cols) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <!-- Interactive Plaza Canvas Map -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="font-bold text-slate-900 flex items-center space-x-2">
+                                    <i data-lucide="map-pin" class="w-5 h-5 text-emerald-600"></i>
+                                    <span>Multi-Tenant Plaza Geofence Map</span>
+                                </h2>
+                                <p class="text-xs text-slate-500">Click anywhere on the map or drag the cart icon toward the sidewalk/transit edge to test zone transitions.</p>
+                            </div>
+                            <div class="flex items-center space-x-3 text-xs font-medium">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Green</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amber</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Red Lock</span>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Canvas Container -->
+                        <div id="plaza-map-wrapper" class="relative w-full h-72 sm:h-80 rounded-xl overflow-hidden border border-slate-300 bg-slate-100 select-none cursor-pointer">
+                            <canvas id="plazaCanvas" class="w-full h-full block"></canvas>
+                        </div>
+
+                        <!-- Quick Zone Jump Buttons for Mobile/Accessibility -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+                            <button onclick="moveCartPreset(0.28, 0.35)" class="py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">Grocery / Pharmacy</button>
+                            <button onclick="moveCartPreset(0.55, 0.55)" class="py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">Central Parking Lot</button>
+                            <button onclick="moveCartPreset(0.81, 0.50)" class="py-2 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">Amber Buffer (2m)</button>
+                            <button onclick="moveCartPreset(0.93, 0.50)" class="py-2 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold transition">Red Transit Boundary</button>
+                        </div>
+                    </div>
+
+                    <!-- Live PIPEDA Webhook & Token Log -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 text-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                                <h3 class="font-semibold text-sm text-white">PIPEDA Broker Telemetry & HMAC-SHA256 Webhook Stream</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-400">Salt Rotation: 24h | PII Stored: ZERO</span>
+                        </div>
+                        <pre id="webhook-log" class="font-mono text-xs text-emerald-300 bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 overflow-x-auto h-40 leading-relaxed">{
+  "status": "READY",
+  "broker_region": "ca-central-1 (Ontario)",
+  "pipeda_mode": "DAILY_SALTED_HMAC_SHA256",
+  "message": "Awaiting loyalty card scan or guest QR pass at bay..."
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             VIEW 2: MULTI-TENANT PLAZA COST-SHARING & ROI CALCULATOR
+             ===================================================================== -->
+        <section id="view-calculator" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Multi-Tenant Plaza Cost-Sharing & ROI Modeler</h1>
+                <p class="text-sm text-slate-600 mt-1">Adjust fleet sizes, monthly cart loss rates, and replacement costs to model the Hybrid "Core + Fleet" split between the Plaza Landlord and Retail Tenants.</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+                    <!-- Inputs (5 cols) -->
+                    <div class="lg:col-span-5 space-y-5 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <h2 class="font-bold text-slate-800 text-sm uppercase tracking-wider">Plaza Fleet & Shrink Parameters</h2>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <label for="inp-anchor-carts">Grocery Anchor Carts</label>
+                                <span id="val-anchor-carts" class="font-mono font-bold text-emerald-700">200 carts</span>
+                            </div>
+                            <input type="range" id="inp-anchor-carts" min="50" max="400" step="10" value="200" oninput="recalcROI()" class="w-full accent-emerald-600">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <label for="inp-cotenant-carts">Pharmacy & Co-Tenant Carts</label>
+                                <span id="val-cotenant-carts" class="font-mono font-bold text-emerald-700">60 carts</span>
+                            </div>
+                            <input type="range" id="inp-cotenant-carts" min="0" max="200" step="10" value="60" oninput="recalcROI()" class="w-full accent-emerald-600">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <label for="inp-monthly-loss">Current Unrecovered Carts / Month</label>
+                                <span id="val-monthly-loss" class="font-mono font-bold text-rose-600">14 carts/mo</span>
+                            </div>
+                            <input type="range" id="inp-monthly-loss" min="2" max="40" step="1" value="14" oninput="recalcROI()" class="w-full accent-rose-600">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <label for="inp-cart-cost">Replacement Cost per Cart (CAD)</label>
+                                <span id="val-cart-cost" class="font-mono font-bold text-slate-800">$275 CAD</span>
+                            </div>
+                            <input type="range" id="inp-cart-cost" min="180" max="400" step="5" value="275" oninput="recalcROI()" class="w-full accent-slate-700">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <label for="inp-shrink-reduction">Projected Shrink Reduction</label>
+                                <span id="val-shrink-reduction" class="font-mono font-bold text-emerald-700">75%</span>
+                            </div>
+                            <input type="range" id="inp-shrink-reduction" min="50" max="95" step="5" value="75" oninput="recalcROI()" class="w-full accent-emerald-600">
+                        </div>
+                    </div>
+
+                    <!-- Results & Cost Split Table (7 cols) -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <!-- KPI Summary Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <div class="text-xs font-semibold text-emerald-700 uppercase">Estimated Payback</div>
+                                <div id="kpi-payback" class="text-2xl font-extrabold text-emerald-950 mt-1">16.8 mos</div>
+                                <div class="text-xs text-emerald-700 mt-0.5">Full CapEx recovery</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-900 text-white">
+                                <div class="text-xs font-semibold text-slate-400 uppercase">Monthly Shrink + Retrieval Saved</div>
+                                <div id="kpi-monthly-savings" class="text-2xl font-extrabold text-emerald-400 mt-1">$3,888 /mo</div>
+                                <div class="text-xs text-slate-400 mt-0.5">Includes ~$1,000 retrieval savings</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                                <div class="text-xs font-semibold text-blue-700 uppercase">Total Plaza CapEx</div>
+                                <div id="kpi-total-capex" class="text-2xl font-extrabold text-blue-950 mt-1">$65,200</div>
+                                <div class="text-xs text-blue-700 mt-0.5">260 smart carts + beacons</div>
+                            </div>
+                        </div>
+
+                        <!-- Allocation Breakdown Table -->
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                                        <th class="p-3 font-semibold">Stakeholder Party</th>
+                                        <th class="p-3 font-semibold">Allocation Responsibility</th>
+                                        <th class="p-3 font-semibold text-right">Upfront CapEx</th>
+                                        <th class="p-3 font-semibold text-right">Monthly Ops</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white">
+                                    <tr>
+                                        <td class="p-3 font-semibold text-slate-900">Plaza Landlord (CAM)</td>
+                                        <td class="p-3 text-slate-600 text-xs">Wireless UWB/RF perimeter beacons, solar/pole mounts & central cloud dashboard</td>
+                                        <td id="split-landlord-capex" class="p-3 font-mono font-semibold text-right">$8,500</td>
+                                        <td id="split-landlord-ops" class="p-3 font-mono text-slate-600 text-right">$250 /mo</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold text-slate-900">Grocery Anchor Tenant</td>
+                                        <td id="desc-anchor-share" class="p-3 text-slate-600 text-xs">Direct per-cart handles/casters (200 carts) + 77% share of corral docks & guest kiosk</td>
+                                        <td id="split-anchor-capex" class="p-3 font-mono font-semibold text-right">$43,615</td>
+                                        <td id="split-anchor-ops" class="p-3 font-mono text-slate-600 text-right">$2,000 /mo</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold text-slate-900">Pharmacy & Co-Tenants</td>
+                                        <td id="desc-cotenant-share" class="p-3 text-slate-600 text-xs">Direct per-cart handles/casters (60 carts) + 23% share of corral docks & guest kiosk</td>
+                                        <td id="split-cotenant-capex" class="p-3 font-mono font-semibold text-right">$13,085</td>
+                                        <td id="split-cotenant-ops" class="p-3 font-mono text-slate-600 text-right">$600 /mo</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             VIEW 3: DIGITAL SHIFT CHECKLIST, INCIDENT LOG & 60-DAY PILOT TRACKER
+             ===================================================================== -->
+        <section id="view-operations" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Printable Shift Checklist & Incident Logger (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">PLAZA-LP-SOP-CART-02</span>
+                            <h2 class="text-xl font-bold text-slate-900">Shift Readiness & Incident Log</h2>
+                        </div>
+                        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition flex items-center space-x-1.5 self-start">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <span>Print Clipboard Sheet</span>
+                        </button>
+                    </div>
+
+                    <!-- Opening Checklist -->
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Opening &amp; Perimeter Readiness (First 30 Mins)</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-start space-x-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-sm text-slate-700"><strong>Cashier Loyalty Scan Reminder:</strong> Brief cashiers to remind loyalty-identified shoppers to return the cart after loading their car and hand back cards in original orientation/format.</span>
+                            </label>
+                            <label class="flex items-start space-x-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-sm text-slate-700"><strong>Handle Readers &amp; Guest Kiosk:</strong> Verified 1 loyalty barcode scan and 1 Guest QR print (&lt; 2.0 sec solid green unlock).</span>
+                            </label>
+                            <label class="flex items-start space-x-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-sm text-slate-700"><strong>Amber/Red Perimeter Test:</strong> Rolled 1 test cart across boundary; confirmed chime warning &amp; smooth progressive drag.</span>
+                            </label>
+                            <label class="flex items-start space-x-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-sm text-slate-700"><strong>AODA &amp; Fire Route Audit:</strong> Confirmed zero carts obstruct accessible ramps, tactile curb cuts, crosswalks, or fire lanes.</span>
+                            </label>
+                            <label class="flex items-start space-x-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-sm text-slate-700"><strong>Battery Swap Check:</strong> Replaced rechargeable handle packs below 20% charge before peak traffic.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Log New Incident Form -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 no-print">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Log Boundary Override or Off-Site Recovery</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <select id="inc-code" class="p-2.5 rounded-lg border border-slate-300 bg-white text-sm">
+                                <option value="BRK">BRK — Boundary Override Assist</option>
+                                <option value="DRF">DRF — Off-Site Drift Recovery</option>
+                                <option value="DMG">DMG — Damaged Wheel/Handle</option>
+                                <option value="THF">THF — Police/Bylaw Report</option>
+                            </select>
+                            <input type="text" id="inc-cart" placeholder="Cart ID (e.g. PLAZA-A-0142)" class="p-2.5 rounded-lg border border-slate-300 bg-white text-sm">
+                            <input type="text" id="inc-loc" placeholder="Zone / Location" class="p-2.5 rounded-lg border border-slate-300 bg-white text-sm">
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="inc-action" placeholder="Non-confrontational action taken & PPE notes..." class="flex-1 p-2.5 rounded-lg border border-slate-300 bg-white text-sm">
+                            <button onclick="addIncidentRow()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition whitespace-nowrap">Add Entry</button>
+                        </div>
+                    </div>
+
+                    <!-- Incident Table -->
+                    <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                                <tr>
+                                    <th class="p-2.5">Time</th>
+                                    <th class="p-2.5">Code</th>
+                                    <th class="p-2.5">Cart ID</th>
+                                    <th class="p-2.5">Location</th>
+                                    <th class="p-2.5">Action &amp; Outcome</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incident-tbody" class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="p-2.5 font-mono">10:15</td>
+                                    <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">BRK</span></td>
+                                    <td class="p-2.5 font-mono">PLAZA-A-0089</td>
+                                    <td class="p-2.5">North Transit Stop</td>
+                                    <td class="p-2.5">Assisted shopper with curb bag transfer; unlocked via LP key &amp; returned to corral.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-mono">11:05</td>
+                                    <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">DRF</span></td>
+                                    <td class="p-2.5 font-mono">PLAZA-B-0014</td>
+                                    <td class="p-2.5">East Sidewalk</td>
+                                    <td class="p-2.5">2-person sweep w/ CSA Class 2 vests; sanitized &amp; re-docked.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right: 60-Day Pilot Acceptance Test Gates (5 cols) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Contract Sign-Off Gates</span>
+                            <h2 class="text-lg font-bold text-slate-900">60-Day Pilot Test Script</h2>
+                        </div>
+                        <span id="pilot-progress-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">4 / 10 Passed</span>
+                    </div>
+                    <p class="text-xs text-slate-500">Toggle test cases as your 40–60 cart pilot completes validation phases. Zero-tolerance safety tests are highlighted.</p>
+
+                    <div id="pilot-tests-list" class="space-y-2 max-h-[520px] overflow-y-auto pr-1">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             VIEW 4: COMPLETE 9-MODULE MASTER PLAYBOOK BROWSER
+             ===================================================================== -->
+        <section id="view-playbook" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Complete 9-Module Master Playbook</h1>
+                        <p class="text-sm text-slate-600 mt-1">Searchable executive pitch, PIPEDA API architecture, bay signage, multi-tenant SOP, RFP scorecard, and test gates.</p>
+                    </div>
+                    <div class="relative w-full md:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                        <input type="text" id="playbook-search" onkeyup="filterPlaybook()" placeholder="Search SOP, PIPEDA, RFP, signage..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div id="playbook-modules" class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+                    <!-- Module 1 -->
+                    <article class="playbook-card p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 1 • Executive Pitch</span>
+                            <span class="text-xs text-slate-400">Landlord &amp; Tenants</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">Eliminating Coin Friction &amp; Cart Shrink</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Replaces obsolete coin slots with 2-second loyalty barcode/NFC unlocks and wireless perimeter beacons. Eliminates parking-lot trenching, achieves full AODA barrier-free compliance, cuts unrecovered cart loss by ≥70%, and delivers 14–22 month payback.</p>
+                    </article>
+
+                    <!-- Module 2 -->
+                    <article class="playbook-card p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Module 2 • Technical &amp; Privacy</span>
+                            <span class="text-xs text-slate-400">PIPEDA Compliant</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">Daily-Salted HMAC-SHA256 &amp; Webhook Flow</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Handle readers salt loyalty IDs in volatile RAM with a 24-hour rotating plaza salt (`HMAC-SHA256`), storing zero PII on cart hardware. Corral docking fires an idempotent signed webhook to PC Optimum/Scene+ and purges credential hashes within 60 seconds.</p>
+                    </article>
+
+                    <!-- Module 3 -->
+                    <article class="playbook-card p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Module 3 • Shopper Signage</span>
+                            <span class="text-xs text-slate-400">Bay &amp; Handle UX</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">No Coins Needed — Scan, Shop &amp; Earn +20 Pts</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">1) Scan PC Optimum, Scene+, or print a free 90-minute Guest QR Pass (zero sign-up). 2) Solid green light releases latch for plaza-wide shopping. 3) Return to any marked corral until the light flashes blue to earn +20 bonus loyalty points automatically.</p>
+                    </article>
+
+                    <!-- Module 4 -->
+                    <article class="playbook-card p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Module 4 • Staff &amp; Cashier Workflows</span>
+                            <span class="text-xs text-slate-400">POS Prompt &amp; Bulk Mode</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">Cashier Loyalty Prompt, Bulk Keys &amp; Offline Mode</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">When a cashier scans a shopper's loyalty card, the POS displays a quick prompt reminding the operator to ask the shopper to return the cart after loading their car and to return the card in the exact way it was handed over. Lot staff use Master Keycards for 10–15 nested carts.</p>
+                    </article>
+
+                    <!-- Module 5 -->
+                    <article class="playbook-card p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Module 5 • Loss Prevention SOP</span>
+                            <span class="text-xs text-slate-400">PLAZA-LP-SOP-CART-02</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">Non-Confrontational Containment &amp; Recovery</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Staff never physically block or grab moving carts. Red Zone braking engages ≥2.0m inside curb cuts and fire lanes. Twice-weekly two-person off-site recovery sweeps use CSA Class 2 PPE and refer private-property sightings to municipal bylaw/police.</p>
+                    </article>
+
+                    <!-- Module 6 -->
+                    <article class="playbook-card p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 6 • Vendor RFP Scorecard</span>
+                            <span class="text-xs text-slate-400">100-Point Gate</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">Mandatory Pass/Fail &amp; Weighted Scoring</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Disqualifies abrupt dead-stop locks, mandatory asphalt trenching, smartphone-only lockouts, and unhashed PII. Weights: Safety &amp; Winter IP67/-30°C (25%), Scan &amp; UX Speed (20%), 5-Yr TCO (20%), Telemetry (15%), PIPEDA/AODA (10%), References/SLA (10%).</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>CartPass Master Playbook &amp; Plaza Containment Prototype • Ontario Retail Loss-Prevention Standard</span>
+            <span class="font-mono">PIPEDA Privacy-by-Design • AODA Compliant • IP67 Winter Rated</span>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // =====================================================================
+        // STATE MANAGEMENT
+        // =====================================================================
+        const state = {
+            unlocked: false,
+            credentialType: null,
+            credentialHash: null,
+            sessionToken: null,
+            cartX: 0.14, // Normalized 0..1 on plaza canvas
+            cartY: 0.45,
+            zone: 'GREEN', // GREEN | AMBER | RED
+            isDragging: false,
+            dailySalt: 'b8f9e2c1a4d7093e',
+            pilotTests: [
+                { id: 'TC-01', title: 'Loyalty Card & Mobile Scan Speed (< 2.0s, ≥98%)', phase: 'Days 1–7', critical: false, passed: true },
+                { id: 'TC-02', title: 'Zero-Barrier Guest QR Kiosk (< 3.0s, 90m expiry)', phase: 'Days 1–7', critical: false, passed: true },
+                { id: 'TC-03', title: 'Corral Auto-Dock & Loyalty Webhook Firing', phase: 'Days 1–7', critical: false, passed: true },
+                { id: 'TC-04', title: 'Progressive Braking Safety (50kg + 15kg child dummy)', phase: 'Days 8–21', critical: true, passed: true },
+                { id: 'TC-05', title: 'Fire Route, Crosswalk & Curb-Cut 2.0m Buffer', phase: 'Days 8–21', critical: true, passed: false },
+                { id: 'TC-06', title: 'AODA Mobility Reach & ≥1,100mm Clear Bay Width', phase: 'Days 8–21', critical: true, passed: false },
+                { id: 'TC-07', title: 'IP67 Road-Salt Brine & -30°C Sub-Zero Battery Test', phase: 'Days 22–50', critical: false, passed: false },
+                { id: 'TC-08', title: 'Post-Snowplow Beacon & Corral Rail Resilience', phase: 'Days 22–50', critical: false, passed: false },
+                { id: 'TC-09', title: '60-Min Wi-Fi Outage Offline Fail-Safe & Sync', phase: 'Days 22–50', critical: false, passed: false },
+                { id: 'TC-10', title: '12-Cart Staff Bulk Transfer & <3s LP Override', phase: 'Days 22–50', critical: false, passed: false },
+            ]
+        };
+
+        // =====================================================================
+        // TAB NAVIGATION
+        // =====================================================================
+        function switchTab(tabName) {
+            ['simulator', 'calculator', 'operations', 'playbook'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const deskBtn = document.getElementById(`tab-${t}`);
+                const mobBtn = document.getElementById(`mob-tab-${t}`);
+                if (deskBtn) {
+                    deskBtn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+                    deskBtn.classList.add('text-slate-300');
+                }
+                if (mobBtn) {
+                    mobBtn.classList.remove('bg-emerald-600', 'text-white');
+                    mobBtn.classList.add('text-slate-300');
+                }
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeDesk = document.getElementById(`tab-${tabName}`);
+            const activeMob = document.getElementById(`mob-tab-${tabName}`);
+            if (activeDesk) {
+                activeDesk.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+                activeDesk.classList.remove('text-slate-300');
+            }
+            if (activeMob) {
+                activeMob.classList.add('bg-emerald-600', 'text-white');
+                activeMob.classList.remove('text-slate-300');
+            }
+
+            if (tabName === 'simulator') {
+                resizeCanvas();
+            }
+        }
+
+        // =====================================================================
+        // TOAST NOTIFICATIONS (REPLACES ALERT)
+        // =====================================================================
+        function showToast(title, subtitle, tone = 'emerald') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                emerald: 'bg-slate-900 border-emerald-500 text-white',
+                amber: 'bg-slate-900 border-amber-500 text-white',
+                rose: 'bg-slate-900 border-rose-500 text-white',
+                blue: 'bg-slate-900 border-blue-500 text-white'
+            };
+            const dotColors = {
+                emerald: 'bg-emerald-400',
+                amber: 'bg-amber-400',
+                rose: 'bg-rose-400',
+                blue: 'bg-blue-400'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto max-w-sm w-full border-l-4 rounded-xl p-3.5 shadow-xl transition-all duration-300 ${colors[tone] || colors.emerald}`;
+            toast.innerHTML = `
+                <div class="flex items-start space-x-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full mt-1.5 flex-shrink-0 ${dotColors[tone]}"></span>
+                    <div>
+                        <div class="text-xs font-bold">${title}</div>
+                        <div class="text-xs text-slate-300 mt-0.5">${subtitle}</div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3600);
+        }
+
+        // =====================================================================
+        // CRYPTOGRAPHIC HASH HELPER (SIMULATED HMAC-SHA256)
+        // =====================================================================
+        async function computeSaltedHash(rawId) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(`${state.dailySalt}:${rawId}`);
+            if (window.crypto && window.crypto.subtle) {
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            return '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';
+        }
+
+        function logWebhook(payloadObj) {
+            const logEl = document.getElementById('webhook-log');
+            logEl.textContent = JSON.stringify(payloadObj, null, 2);
+        }
+
+        // =====================================================================
+        // CART UNLOCK, ZONE EVALUATION & CORRAL RETURN LOGIC
+        // =====================================================================
+        async function unlockCart(provider, rawCardId) {
+            const saltedHash = await computeSaltedHash(rawCardId);
+            state.unlocked = true;
+            state.credentialType = provider;
+            state.credentialHash = saltedHash;
+            state.sessionToken = 'sess_' + Math.random().toString(36).substring(2, 10);
+            state.cartX = 0.24;
+            state.cartY = 0.45;
+
+            const promptEl = document.getElementById('cashier-prompt-text');
+            if (promptEl) {
+                promptEl.innerHTML = `<strong>${provider} session linked:</strong> Remind shopper to <strong>return the cart after loading groceries into their car</strong> (for bonus points), and <strong>return their card/device in the exact way they originally gave it</strong>.`;
+            }
+
+            document.getElementById('btn-return-corral').disabled = false;
+            updateZoneFromPosition();
+            drawPlazaCanvas();
+
+            logWebhook({
+                event_type: 'cart.unlock.approved',
+                cart_id: 'PLAZA-A-0142',
+                store_id: 'ON-BRAMPTON-04',
+                provider: provider,
+                credential_hash: saltedHash.substring(0, 32) + '...',
+                raw_pii_retained: false,
+                session_token: state.sessionToken,
+                ttl_seconds: 5400,
+                latency_ms: 340
+            });
+
+            showToast(`Unlocked via ${provider}`, 'Solid green LED active. Drag or click the map to move across plaza zones.', 'emerald');
+        }
+
+        function returnToCorral() {
+            if (!state.unlocked) return;
+            const prevProvider = state.credentialType;
+            const prevHash = state.credentialHash;
+            const isLoyalty = prevProvider !== 'Guest QR Pass';
+
+            state.unlocked = false;
+            state.cartX = 0.14;
+            state.cartY = 0.45;
+            state.zone = 'GREEN';
+
+            document.getElementById('btn-return-corral').disabled = true;
+            updateHandleUI('RETURNED');
+            drawPlazaCanvas();
+
+            logWebhook({
+                event_type: 'cart.return.reward_eligible',
+                idempotency_key: `ON-BRAMPTON-04:PLAZA-A-0142:${Date.now()}`,
+                credential_hash: prevHash ? prevHash.substring(0, 32) + '...' : 'N/A',
+                reward_credited: isLoyalty ? '+20 Bonus Points' : 'Guest Session Closed',
+                pii_purge_in_seconds: 60,
+                http_response: '202 Accepted'
+            });
+
+            showToast(
+                isLoyalty ? '+20 Bonus Points Credited!' : 'Guest Cart Checked In',
+                isLoyalty ? `Blue LED confirmed corral docking for ${prevProvider}.` : 'Thank you! Guest pass session closed cleanly.',
+                'blue'
+            );
+        }
+
+        function triggerStaffOverride() {
+            state.cartX = 0.52;
+            state.cartY = 0.50;
+            updateZoneFromPosition();
+            drawPlazaCanvas();
+
+            logWebhook({
+                event_type: 'lp.staff_override.released',
+                cart_id: 'PLAZA-A-0142',
+                override_method: 'HANDHELD_MASTER_TRANSPONDER',
+                non_confrontational_protocol: true,
+                timestamp: new Date().toISOString()
+            });
+
+            showToast('LP Master Key Override Activated', 'Wheel brake released smoothly and cart moved back to central Green Zone.', 'amber');
+        }
+
+        function resetSimulator() {
+            state.unlocked = false;
+            state.credentialType = null;
+            state.credentialHash = null;
+            state.sessionToken = null;
+            state.cartX = 0.14;
+            state.cartY = 0.45;
+            state.zone = 'GREEN';
+            document.getElementById('btn-return-corral').disabled = true;
+            updateHandleUI('DOCKED');
+            drawPlazaCanvas();
+            logWebhook({
+                status: 'READY',
+                broker_region: 'ca-central-1 (Ontario)',
+                pipeda_mode: 'DAILY_SALTED_HMAC_SHA256',
+                message: 'Bay reset. Awaiting loyalty card scan or guest QR pass...'
+            });
+        }
+
+        function updateZoneFromPosition() {
+            const prevZone = state.zone;
+            if (state.cartX >= 0.87) {
+                state.zone = 'RED';
+            } else if (state.cartX >= 0.76) {
+                state.zone = 'AMBER';
+            } else {
+                state.zone = 'GREEN';
+            }
+
+            updateHandleUI(state.unlocked ? 'ACTIVE' : 'DOCKED');
+
+            if (prevZone !== state.zone && state.unlocked) {
+                logWebhook({
+                    event_type: 'cart.geofence.transition',
+                    cart_id: 'PLAZA-A-0142',
+                    session_token: state.sessionToken,
+                    previous_zone: prevZone,
+                    current_zone: state.zone,
+                    wheel_resistance: state.zone === 'RED' ? '85% Progressive Brake' : state.zone === 'AMBER' ? '15% Warning Chime' : '0% Free Roll'
+                });
+
+                if (state.zone === 'AMBER') {
+                    showToast('Amber Zone Warning (2m Buffer)', 'Handle chime & amber LED active — nearing property edge.', 'amber');
+                } else if (state.zone === 'RED') {
+                    showToast('Red Zone Progressive Lock Engaged', 'Smooth wheel resistance applied 2m inside transit curb cut.', 'rose');
+                }
+            }
+        }
+
+        function updateHandleUI(mode) {
+            const ledDot = document.getElementById('led-dot');
+            const ledTitle = document.getElementById('led-status-title');
+            const ledSub = document.getElementById('led-status-sub');
+            const zonePill = document.getElementById('zone-pill');
+            const dragValue = document.getElementById('drag-value');
+            const dragBar = document.getElementById('drag-bar');
+
+            if (mode === 'RETURNED') {
+                ledDot.className = 'w-4 h-4 rounded-full bg-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.9)]';
+                ledTitle.textContent = 'BLUE LIGHT — CORRAL VERIFIED';
+                ledSub.textContent = 'Session closed & loyalty reward webhook sent';
+                zonePill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800';
+                zonePill.textContent = 'CORRAL DOCKED';
+                dragValue.textContent = 'Standby Latch';
+                dragBar.className = 'h-full bg-blue-500 transition-all duration-300';
+                dragBar.style.width = '10%';
+                return;
+            }
+
+            if (!state.unlocked) {
+                ledDot.className = 'w-4 h-4 rounded-full bg-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.8)]';
+                ledTitle.textContent = 'DOCKED — LOCKED AT BAY';
+                ledSub.textContent = 'Scan loyalty card or print guest pass to unlock';
+                zonePill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+                zonePill.textContent = 'BAY STANDBY';
+                dragValue.textContent = 'Bay Tether Locked';
+                dragBar.className = 'h-full bg-slate-400 transition-all duration-300';
+                dragBar.style.width = '15%';
+                return;
+            }
+
+            if (state.zone === 'GREEN') {
+                ledDot.className = 'w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.9)]';
+                ledTitle.textContent = `SOLID GREEN — ${state.credentialType.toUpperCase()}`;
+                ledSub.textContent = 'Rolling freely inside participating plaza Green Zone';
+                zonePill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+                zonePill.textContent = 'GREEN ZONE';
+                dragValue.textContent = '0% (Free Roll)';
+                dragBar.className = 'h-full bg-emerald-500 transition-all duration-300';
+                dragBar.style.width = '5%';
+            } else if (state.zone === 'AMBER') {
+                ledDot.className = 'w-4 h-4 rounded-full bg-amber-400 pulse-ring shadow-[0_0_14px_rgba(251,191,36,0.9)]';
+                ledTitle.textContent = 'BLINKING AMBER — BOUNDARY WARNING';
+                ledSub.textContent = 'Soft chime active: approaching sidewalk perimeter';
+                zonePill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+                zonePill.textContent = 'AMBER BUFFER';
+                dragValue.textContent = '15% Gentle Advisory Drag';
+                dragBar.className = 'h-full bg-amber-500 transition-all duration-300';
+                dragBar.style.width = '25%';
+            } else {
+                ledDot.className = 'w-4 h-4 rounded-full bg-rose-500 shadow-[0_0_14px_rgba(244,63,94,0.95)]';
+                ledTitle.textContent = 'RED ZONE — PROGRESSIVE BRAKE ACTIVE';
+                ledSub.textContent = 'Stopped 2m before transit curb cut. Use LP Override or pull back.';
+                zonePill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+                zonePill.textContent = 'RED LOCK ZONE';
+                dragValue.textContent = '85% Progressive Resistance';
+                dragBar.className = 'h-full bg-rose-600 transition-all duration-300';
+                dragBar.style.width = '85%';
+            }
+        }
+
+        // =====================================================================
+        // RESPONSIVE HTML5 CANVAS FOR PLAZA GEOFENCE MAP
+        // =====================================================================
+        const canvas = document.getElementById('plazaCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('plaza-map-wrapper');
+            if (!wrapper || !canvas) return;
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawPlazaCanvas();
+        }
+
+        function drawPlazaCanvas() {
+            const wrapper = document.getElementById('plaza-map-wrapper');
+            if (!wrapper) return;
+            const w = wrapper.clientWidth;
+            const h = wrapper.clientHeight;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. Green Zone Background (Store & Parking Lot)
+            ctx.fillStyle = '#ecfdf5';
+            ctx.fillRect(0, 0, w * 0.76, h);
+
+            // 2. Amber Buffer Zone (0.76 to 0.87)
+            ctx.fillStyle = '#fffbeb';
+            ctx.fillRect(w * 0.76, 0, w * 0.11, h);
+
+            // 3. Red Property Boundary / Municipal Transit Zone (0.87 to 1.0)
+            ctx.fillStyle = '#fff1f2';
+            ctx.fillRect(w * 0.87, 0, w * 0.13, h);
+
+            // Zone Divider Dashed Lines
+            ctx.setLineDash([6, 6]);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(w * 0.76, 0);
+            ctx.lineTo(w * 0.76, h);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#e11d48';
+            ctx.beginPath();
+            ctx.moveTo(w * 0.87, 0);
+            ctx.lineTo(w * 0.87, h);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw Store Buildings (Left Side)
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(14, 16, w * 0.24, h * 0.44, 10);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText('ANCHOR GROCERY', 24, 40);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px Inter, sans-serif';
+            ctx.fillText('Main Cart Bay + Kiosk', 24, 56);
+
+            // Co-Tenant Store (Bottom Left)
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.roundRect(14, h * 0.65, w * 0.24, h * 0.28, 10);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.fillText('PHARMACY & CAFE', 24, h * 0.65 + 24);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px Inter, sans-serif';
+            ctx.fillText('Shared Green Zone', 24, h * 0.65 + 40);
+
+            // Draw Parking Lot Corrals
+            const corrals = [
+                { x: w * 0.44, y: h * 0.22, label: 'Corral A' },
+                { x: w * 0.56, y: h * 0.70, label: 'Corral B' }
+            ];
+            corrals.forEach(c => {
+                ctx.fillStyle = '#dbeafe';
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(c.x - 28, c.y - 16, 56, 32, 6);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#1d4ed8';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(c.label, c.x, c.y + 4);
+            });
+            ctx.textAlign = 'left';
+
+            // Wireless UWB/RF Perimeter Beacons
+            const beacons = [
+                { x: w * 0.76, y: 24 },
+                { x: w * 0.76, y: h - 24 },
+                { x: w * 0.87, y: h * 0.5 }
+            ];
+            beacons.forEach(b => {
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, 11, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+
+            // Zone Vertical Labels
+            ctx.save();
+            ctx.font = 'bold 10px Inter, sans-serif';
+            ctx.fillStyle = '#b45309';
+            ctx.fillText('AMBER 2m', w * 0.77, 18);
+            ctx.fillStyle = '#be123c';
+            ctx.fillText('RED LOCK', w * 0.88, 18);
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('Transit / Curb', w * 0.88, h - 12);
+            ctx.restore();
+
+            // Draw Interactive Shopping Cart Marker
+            const cx = state.cartX * w;
+            const cy = state.cartY * h;
+
+            // Halo
+            ctx.fillStyle = state.zone === 'RED' ? 'rgba(225, 29, 72, 0.22)' :
+                            state.zone === 'AMBER' ? 'rgba(245, 158, 11, 0.25)' :
+                            state.unlocked ? 'rgba(16, 185, 129, 0.25)' : 'rgba(100, 116, 139, 0.2)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cart Circle
+            ctx.fillStyle = state.zone === 'RED' ? '#e11d48' :
+                            state.zone === 'AMBER' ? '#d97706' :
+                            state.unlocked ? '#059669' : '#475569';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Cart Text Icon
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('CART', cx, cy + 3.5);
+            ctx.textAlign = 'left';
+        }
+
+        function moveCartPreset(nx, ny) {
+            if (!state.unlocked) {
+                showToast('Cart Locked at Bay', 'Scan a loyalty card or print a free Guest QR pass first.', 'amber');
+                return;
+            }
+            state.cartX = nx;
+            state.cartY = ny;
+            updateZoneFromPosition();
+            drawPlazaCanvas();
+        }
+
+        // Pointer / Touch Dragging on Canvas
+        function handlePointerMove(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const nx = Math.max(0.06, Math.min(0.95, (clientX - rect.left) / rect.width));
+            const ny = Math.max(0.08, Math.min(0.92, (clientY - rect.top) / rect.height));
+            state.cartX = nx;
+            state.cartY = ny;
+            updateZoneFromPosition();
+            drawPlazaCanvas();
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (!state.unlocked) {
+                showToast('Cart Locked at Bay', 'Tap one of the loyalty or guest buttons on the left to unlock first.', 'amber');
+                return;
+            }
+            state.isDragging = true;
+            handlePointerMove(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (state.isDragging) handlePointerMove(e.clientX, e.clientY);
+        });
+        window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (!state.unlocked) {
+                showToast('Cart Locked at Bay', 'Tap a loyalty or guest unlock button first.', 'amber');
+                return;
+            }
+            state.isDragging = true;
+            const touch = e.touches[0];
+            handlePointerMove(touch.clientX, touch.clientY);
+        }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => {
+            if (!state.isDragging) return;
+            const touch = e.touches[0];
+            handlePointerMove(touch.clientX, touch.clientY);
+        }, { passive: true });
+        canvas.addEventListener('touchend', () => { state.isDragging = false; });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = () => {
+            resizeCanvas();
+            recalcROI();
+            renderPilotTests();
+        };
+
+        // =====================================================================
+        // COST-SHARING & ROI CALCULATOR LOGIC
+        // =====================================================================
+        function recalcROI() {
+            const anchorCarts = parseInt(document.getElementById('inp-anchor-carts').value, 10);
+            const cotenantCarts = parseInt(document.getElementById('inp-cotenant-carts').value, 10);
+            const monthlyLoss = parseInt(document.getElementById('inp-monthly-loss').value, 10);
+            const cartCost = parseInt(document.getElementById('inp-cart-cost').value, 10);
+            const shrinkRed = parseInt(document.getElementById('inp-shrink-reduction').value, 10) / 100;
+
+            document.getElementById('val-anchor-carts').textContent = `${anchorCarts} carts`;
+            document.getElementById('val-cotenant-carts').textContent = `${cotenantCarts} carts`;
+            document.getElementById('val-monthly-loss').textContent = `${monthlyLoss} carts/mo`;
+            document.getElementById('val-cart-cost').textContent = `$${cartCost} CAD`;
+            document.getElementById('val-shrink-reduction').textContent = `${Math.round(shrinkRed * 100)}%`;
+
+            const totalCarts = anchorCarts + cotenantCarts;
+            const anchorShare = totalCarts > 0 ? anchorCarts / totalCarts : 1;
+            const cotenantShare = 1 - anchorShare;
+
+            // CapEx Components (CAD)
+            const landlordCapex = 8500; // Wireless beacons + central dashboard
+            const sharedCorralKiosk = 5500;
+            const perCartHardware = 265; // Handle reader + progressive geofence wheel + install
+            const anchorCapex = Math.round((anchorCarts * perCartHardware) + (sharedCorralKiosk * anchorShare));
+            const cotenantCapex = Math.round((cotenantCarts * perCartHardware) + (sharedCorralKiosk * cotenantShare));
+            const totalCapex = landlordCapex + anchorCapex + cotenantCapex;
+
+            // Monthly Ops & Savings
+            const monthlyOpsPerCart = 10;
+            const anchorOps = anchorCarts * monthlyOpsPerCart;
+            const cotenantOps = cotenantCarts * monthlyOpsPerCart;
+            const landlordOps = 250;
+
+            const savedCartDollars = monthlyLoss * cartCost * shrinkRed;
+            const savedRetrievalFees = 1000 * shrinkRed;
+            const grossMonthlySavings = Math.round(savedCartDollars + savedRetrievalFees);
+            const paybackMonths = grossMonthlySavings > 0 ? (totalCapex / grossMonthlySavings).toFixed(1) : 'N/A';
+
+            document.getElementById('kpi-payback').textContent = `${paybackMonths} mos`;
+            document.getElementById('kpi-monthly-savings').textContent = `$${grossMonthlySavings.toLocaleString()} /mo`;
+            document.getElementById('kpi-total-capex').textContent = `$${totalCapex.toLocaleString()}`;
+
+            document.getElementById('split-landlord-capex').textContent = `$${landlordCapex.toLocaleString()}`;
+            document.getElementById('split-landlord-ops').textContent = `$${landlordOps.toLocaleString()} /mo`;
+
+            document.getElementById('desc-anchor-share').textContent = `Direct per-cart handles/casters (${anchorCarts} carts) + ${Math.round(anchorShare * 100)}% share of corral docks & guest kiosk`;
+            document.getElementById('split-anchor-capex').textContent = `$${anchorCapex.toLocaleString()}`;
+            document.getElementById('split-anchor-ops').textContent = `$${anchorOps.toLocaleString()} /mo`;
+
+            document.getElementById('desc-cotenant-share').textContent = `Direct per-cart handles/casters (${cotenantCarts} carts) + ${Math.round(cotenantShare * 100)}% share of corral docks & guest kiosk`;
+            document.getElementById('split-cotenant-capex').textContent = `$${cotenantCapex.toLocaleString()}`;
+            document.getElementById('split-cotenant-ops').textContent = `$${cotenantOps.toLocaleString()} /mo`;
+        }
+
+        // =====================================================================
+        // SHIFT INCIDENT LOGGER & 60-DAY PILOT ACCEPTANCE SCRIPT
+        // =====================================================================
+        function addIncidentRow() {
+            const code = document.getElementById('inc-code').value;
+            const cart = document.getElementById('inc-cart').value.trim() || 'PLAZA-A-0142';
+            const loc = document.getElementById('inc-loc').value.trim() || 'South Perimeter';
+            const action = document.getElementById('inc-action').value.trim();
+
+            if (!action) {
+                showToast('Action Description Needed', 'Enter a brief note describing the non-confrontational action taken.', 'amber');
+                return;
+            }
+
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 5);
+            const badgeColors = {
+                BRK: 'bg-amber-100 text-amber-800',
+                DRF: 'bg-blue-100 text-blue-800',
+                DMG: 'bg-slate-200 text-slate-800',
+                THF: 'bg-rose-100 text-rose-800'
+            };
+
+            const tbody = document.getElementById('incident-tbody');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="p-2.5 font-mono">${timeStr}</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded font-bold ${badgeColors[code]}">${code}</span></td>
+                <td class="p-2.5 font-mono">${cart}</td>
+                <td class="p-2.5">${loc}</td>
+                <td class="p-2.5">${action}</td>
+            `;
+            tbody.prepend(tr);
+
+            document.getElementById('inc-cart').value = '';
+            document.getElementById('inc-loc').value = '';
+            document.getElementById('inc-action').value = '';
+            showToast('Incident Logged', `${code} entry recorded for ${cart}.`, 'emerald');
+        }
+
+        function renderPilotTests() {
+            const container = document.getElementById('pilot-tests-list');
+            container.innerHTML = '';
+            let passedCount = 0;
+
+            state.pilotTests.forEach((test, idx) => {
+                if (test.passed) passedCount++;
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-xl border transition cursor-pointer flex items-start justify-between gap-2 ${
+                    test.passed ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+                }`;
+                row.onclick = () => {
+                    state.pilotTests[idx].passed = !state.pilotTests[idx].passed;
+                    renderPilotTests();
+                };
+                row.innerHTML = `
+                    <div class="flex items-start space-x-2.5">
+                        <input type="checkbox" ${test.passed ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-600 rounded pointer-events-none">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900">
+                                <span class="font-mono text-indigo-700">${test.id}</span> • ${test.title}
+                            </div>
+                            <div class="flex items-center space-x-2 mt-1">
+                                <span class="text-[11px] text-slate-500">${test.phase}</span>
+                                ${test.critical ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Zero-Tolerance Safety</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-bold ${test.passed ? 'text-emerald-700' : 'text-slate-400'}">${test.passed ? 'PASS' : 'PENDING'}</span>
+                `;
+                container.appendChild(row);
+            });
+
+            document.getElementById('pilot-progress-badge').textContent = `${passedCount} / ${state.pilotTests.length} Passed`;
+        }
+
+        // =====================================================================
+        // PLAYBOOK SEARCH FILTER
+        // =====================================================================
+        function filterPlaybook() {
+            const query = document.getElementById('playbook-search').value.toLowerCase();
+            document.querySelectorAll('.playbook-card').forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(query) ? 'block' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
